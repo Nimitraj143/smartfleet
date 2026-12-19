@@ -5,15 +5,18 @@ Core PHP 8 • MVC • OOP • PDO • MySQL • REST/JSON • AJAX • Sessions
 A web app where a company tracks its vehicles on a live map, sees trip history, gets overspeed and
 geofence alerts, and exports reports. GPS devices send data to a REST API (a simulator plays the device).
 
-## Run it (XAMPP, Windows)
-1. Copy this folder to `C:\xampp\htdocs\smartfleet`. Start **Apache** and **MySQL** in XAMPP.
-2. Open a terminal in the folder and run:
+## Run it (XAMPP, Windows) – step by step
+**Needs:** XAMPP (Apache + MySQL + PHP 8.1 or newer) from https://www.apachefriends.org
+
+1. Copy the `smartfleet` folder to `C:\xampp\htdocs\` so you have `C:\xampp\htdocs\smartfleet\public\index.php`.
+2. Open **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL** (both turn green).
+3. Open **Command Prompt** and create the database + demo data (run once):
    ```
-   composer install        (skip if the vendor folder is already there)
-   php database/setup.php  (creates database "smartfleet", tables, demo data)
+   cd C:\xampp\htdocs\smartfleet
+   C:\xampp\php\php.exe database\setup.php
    ```
-   (Or import `database/schema.sql` in phpMyAdmin, then run setup.php for demo data.)
-3. Open **http://localhost/smartfleet/public/** and log in:
+   You should see "Setup complete (MySQL)". (Running it again resets all data.)
+4. Open **http://localhost/smartfleet/public/** in Chrome and log in:
 
    | Role | Email | Password |
    |---|---|---|
@@ -21,14 +24,27 @@ geofence alerts, and exports reports. GPS devices send data to a REST API (a sim
    | Manager | manager@smartfleet.test | Manager@123 |
    | Driver | ravi@smartfleet.test | Driver@123 |
 
-4. Make vehicles move – in a second terminal:
+5. Make the vehicles drive (needs internet for real road routes). Open a **second** Command Prompt:
    ```
-   php simulator/simulate.php --url=http://localhost/smartfleet/public
+   cd C:\xampp\htdocs\smartfleet
+   C:\xampp\php\php.exe simulator\simulate.php --url=http://localhost/smartfleet/public
    ```
-   Watch the dashboard map, Trips and Alerts pages update.
+   Keep it open. The dashboard map, Trips and Alerts update every few seconds. Stop with Ctrl+C.
+   Options: `--steps=300` `--interval=2` `--speedup=10` (higher = vehicles move faster).
 
-No XAMPP? `php -S localhost:8000 -t public public/index.php` then `php simulator/simulate.php`.
-DB password is not empty? Edit `config/config.php`.
+## Troubleshooting
+| Problem | Fix |
+|---|---|
+| MySQL will not start: "Port 3306 in use" | Edit XAMPP MySQL `my.ini`: change both `3306` to `3307`. Then in `config/config.php` use `host=127.0.0.1;port=3307;dbname=smartfleet`. |
+| `setup.php`: "Access denied" | Your MySQL has a password. Put it in `config/config.php` (`'pass'`). |
+| `setup.php`: "could not find driver" | In `C:\xampp\php\php.ini` make sure `extension=pdo_mysql` has no `;` in front. Restart Apache. |
+| Simulator says "Server not reachable" | The `--url` is wrong. It must be exactly `http://localhost/smartfleet/public` |
+| Simulator says "Could not get road routes" | No internet, or the routing service is blocked. Vehicles then move randomly. |
+| Page shows 404 / blank | Use the `/smartfleet/public/` address (with `public`). Apache `mod_rewrite` must be on (default in XAMPP). |
+| Map is grey | The map tiles need internet. |
+
+No XAMPP? `php -S localhost:8000 -t public public/index.php` then
+`php simulator/simulate.php --url=http://localhost:8000` (still needs MySQL and `setup.php`).
 
 ## Folder map (MVC)
 ```
