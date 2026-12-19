@@ -1,0 +1,10 @@
+{
+  "name": "nimitraj/smartfleet",
+  "description": "SmartFleet - GPS Fleet Tracking & Management System (Core PHP, MVC, MySQL)",
+  "type": "project",
+  "require": { "php": ">=8.1", "ext-pdo": "*" },
+  "autoload": {
+    "psr-4": { "App\\": "app/" },
+    "files": ["app/helpers.php"]
+  }
+}
